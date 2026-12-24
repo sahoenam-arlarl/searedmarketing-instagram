@@ -48,11 +48,11 @@ def write_history():
     for done in sorted(Path("posts").glob("*/posted.json")):
         posted = json.loads(done.read_text())
         spec = json.loads((done.parent / "content.json").read_text(encoding="utf-8"))
-        rows.append([done.parent.name, spec["category"], spec["audience"], spec["topic"], posted["id"], posted.get("permalink", "")])
+        rows.append([done.parent.name, spec["category"], spec["topic"], posted["id"], posted.get("permalink", "")])
     Path("data").mkdir(exist_ok=True)
     with open("data/history.csv", "w", newline="", encoding="utf-8-sig") as f:
         w = csv.writer(f)
-        w.writerow(["date", "category", "audience", "topic", "media_id", "permalink"])
+        w.writerow(["date", "category", "topic", "media_id", "permalink"])
         w.writerows(rows)
 
 
