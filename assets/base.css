@@ -14,3 +14,11 @@ b{font-weight:800}
 .f{position:absolute;left:96px;right:96px;top:850px}
 .f div{display:flex;border-top:3px solid var(--ink);padding:19px 0;font-size:42px;line-height:1.4;font-weight:600;letter-spacing:-.02em}
 .f span{width:250px;flex:none;font-weight:500}
+/* 사진 카드: 위쪽 사진, 아래쪽 글 */
+.ph{position:absolute;left:0;top:0;width:1080px;height:740px;overflow:hidden}
+.ph img{position:absolute;left:0;width:1080px}
+.ph svg,.art{position:absolute;left:0;top:0;width:1080px;height:100%;overflow:visible}
+.ph text{font-family:P;font-weight:850;fill:#fff;stroke:var(--ink);stroke-width:14px;paint-order:stroke;stroke-linejoin:round}
+.low{position:absolute;left:96px;right:96px;top:784px}
+.low .lab{margin-bottom:8px}.low h2{font-size:78px}
+.ph~.f{top:985px}.ph~.f div{padding:18px 0}
