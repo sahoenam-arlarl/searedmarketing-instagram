@@ -1,0 +1,16 @@
+@font-face{font-family:P;src:url(PretendardVariable.woff2);font-weight:45 920}
+:root{--ink:#17130f;--paper:#f4efe6;--low:#bfd8dc;--mid:#f6c445;--high:#dd4035}
+*{box-sizing:border-box;margin:0;padding:0}body{width:1080px;font-family:P;color:var(--ink);word-break:keep-all}
+.c{width:1080px;height:1350px;position:relative;overflow:hidden;padding:96px}
+.brand{position:absolute;left:96px;bottom:84px;font-size:32px;font-weight:700}
+.src{position:absolute;right:96px;bottom:84px;font-size:28px;font-weight:500}
+h1{font-size:172px;line-height:1.08;font-weight:850;letter-spacing:-.045em}
+h2{font-size:104px;line-height:1.16;font-weight:820;letter-spacing:-.04em}
+p{font-size:46px;line-height:1.5;font-weight:500;letter-spacing:-.02em}
+b{font-weight:800}
+.lab{font-size:46px;font-weight:750;letter-spacing:-.02em;margin-bottom:28px}
+.say{position:absolute;left:0;top:480px;width:1080px;height:360px}
+.say text{font-family:P;font-weight:800;fill:var(--ink)}
+.f{position:absolute;left:96px;right:96px;top:850px}
+.f div{display:flex;border-top:3px solid var(--ink);padding:19px 0;font-size:42px;line-height:1.4;font-weight:600;letter-spacing:-.02em}
+.f span{width:250px;flex:none;font-weight:500}
