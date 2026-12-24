@@ -18,7 +18,7 @@
 2. 주제를 하나 고르고 원문을 직접 열어 확인합니다.
 3. `drafts/<날짜>/`에 세 파일을 만듭니다.
    - `cards.html`: `<section class=c>` 하나가 카드 한 장(1080x1350)입니다. `drafts/first/cards.html`처럼 `assets/base.css`를 씁니다. 5~8장, 첫 장은 표지, 마지막 장은 바로 해볼 행동입니다.
-   - `caption.txt`: 요약, 주의 문구, 출처, 해시태그 5개 이하
+   - `caption.txt`: 카드를 넘기지 않아도 핵심을 알 수 있는 요약. 순서는 눈길을 끄는 첫 줄, 핵심 3~5개를 짧은 줄로 정리, 바로 해볼 행동이나 질문, 주의 문구, 출처, **해시태그 정확히 5개**(`#시어드코리아` 포함, 나머지는 그날 주제). 수치는 카드와 같아야 합니다. `drafts/first/caption.txt`를 본보기로 삼습니다. (계정 주인 요청)
    - `content.json`: `category`(코너 이름), `topic`, `sources`(열어본 주소)
 4. `python3 scripts/render.py drafts/<날짜>`로 그리고 모든 장을 눈으로 확인합니다. (Chrome과 Pillow 필요)
 5. 폴더를 `posts/<날짜>/`로 옮겨 main에 푸시하고 publish 실행 결과를 확인합니다.
