@@ -1,0 +1,25 @@
+name: fetch-photos
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [".github/workflows/fetch-photos.yml", "scripts/fetch_photos.py"]
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/fetch_photos.py
+        env:
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          IG_USER_ID: ${{ vars.IG_USER_ID }}
+      - name: photo-inbox 브랜치에 저장
+        run: |
+          git config user.name github-actions
+          git config user.email github-actions@users.noreply.github.com
+          git checkout -B photo-inbox
+          git add inbox
+          git diff --cached --quiet || git commit -m "Fetch account photos"
+          git push -f origin photo-inbox
