@@ -32,6 +32,23 @@ def send(text):
         return f"텔레그램 연결 실패 ({type(e).__name__})"
 
 
+def diagnose():
+    """값은 출력하지 않고 chat id가 왜 안 맞는지만 알려준다."""
+    if not CHAT.lstrip("-").isdigit():
+        return "TELEGRAM_CHAT_ID에 숫자가 아닌 글자가 있습니다. 숫자만 넣어 주세요."
+    if CHAT == TOKEN.split(":")[0]:
+        return "TELEGRAM_CHAT_ID에 봇의 번호가 들어 있습니다. 내 chat id를 넣어 주세요."
+    try:
+        with urllib.request.urlopen(f"https://api.telegram.org/bot{TOKEN}/getUpdates", timeout=20) as res:
+            updates = json.load(res)["result"]
+    except Exception as e:
+        return f"봇이 받은 메시지를 확인하지 못했습니다 ({type(e).__name__})"
+    chats = {str(m["chat"]["id"]) for u in updates for m in u.values() if isinstance(m, dict) and "chat" in m}
+    if not chats:
+        return "최근 봇이 받은 메시지가 없습니다. 이 봇의 대화창에서 시작을 누르고 메시지를 보내 주세요."
+    return "봇이 받은 대화 중에 이 chat id가 없습니다. 다시 복사해 주세요." if CHAT not in chats else "chat id는 봇이 받은 대화와 일치합니다."
+
+
 def result_text():
     folder = os.environ.get("POSTED_FOLDER", "")
     if folder:
@@ -45,6 +62,8 @@ def result_text():
 
 if sys.argv[1:] == ["test"]:
     problem = send("🔔 [시어드] 인스타그램 발행 알림이 연결되었습니다.")
+    if problem and TOKEN and CHAT:
+        problem += "\n진단: " + diagnose()
     sys.exit(problem and f"실패: {problem}")
 try:
     text = result_text()
