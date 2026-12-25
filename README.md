@@ -13,6 +13,9 @@
 
 토큰이 만료되면 publish 실행이 실패합니다. 새 토큰으로 `IG_ACCESS_TOKEN`을 바꾸고 check-token을 다시 실행합니다.
 
+## 텔레그램 알림
+발행이 끝나면 게시물 링크를, 실패하면 실행 기록 링크를 텔레그램으로 보냅니다. Actions 시크릿 `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`를 쓰고, 없으면 알림만 건너뜁니다. 연결 확인은 Actions > telegram-test > Run workflow.
+
 ## 매일 작업
 1. `data/history.csv`와 이전 `posts/`를 읽고 이미 다룬 주제는 뺍니다. 기록이 비어 있으면 `drafts/first/`를 첫 게시물로 씁니다.
 2. 주제를 하나 고르고 원문을 직접 열어 확인합니다.

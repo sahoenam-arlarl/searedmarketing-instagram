@@ -35,6 +35,9 @@ def publish(folder, base, uid, raw):
     posted = {"id": call(base, f"{uid}/media_publish", creation_id=parent)["id"]}
     done = folder / "posted.json"
     done.write_text(json.dumps(posted))  # 중복 발행을 막기 위해 가장 먼저 기록한다
+    if os.environ.get("GITHUB_OUTPUT"):  # 텔레그램 알림이 읽는다
+        with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+            f.write(f"posted={folder.as_posix()}\n")
     try:
         posted["permalink"] = call(base, f"{posted['id']}?fields=permalink")["permalink"]
         done.write_text(json.dumps(posted))
