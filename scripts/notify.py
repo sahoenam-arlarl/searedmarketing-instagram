@@ -37,14 +37,14 @@ def result_text():
     if folder:
         topic = json.loads((Path(folder) / "content.json").read_text(encoding="utf-8")).get("topic", "")
         link = json.loads((Path(folder) / "posted.json").read_text()).get("permalink", "https://www.instagram.com/searedmarketing/")
-        return f"✅ @searedmarketing 발행 완료\n{topic}\n{link}"
+        return f"✅ [시어드] 인스타그램 발행 완료\n{topic}\n{link}"
     if os.environ.get("PUBLISH_OUTCOME") == "failure":
-        return f"⚠️ @searedmarketing 발행 실패\n원인 확인: {os.environ.get('RUN_URL', '')}"
+        return f"⚠️ [시어드] 인스타그램 발행 실패\n원인 확인: {os.environ.get('RUN_URL', '')}"
     return None  # 새로 발행한 것이 없으면 알리지 않는다
 
 
 if sys.argv[1:] == ["test"]:
-    problem = send("🔔 @searedmarketing 발행 알림이 연결되었습니다.")
+    problem = send("🔔 [시어드] 인스타그램 발행 알림이 연결되었습니다.")
     sys.exit(problem and f"실패: {problem}")
 try:
     text = result_text()
