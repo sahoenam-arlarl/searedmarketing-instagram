@@ -97,6 +97,7 @@ fetch-photos가 매일 오전 9시쯤 공식 사이트의 제품 대표 사진, 
    - 끝에 `{"note": true}`, `{"closing": true}`, 주의 문구와 출처(`small`)를 이 순서로 넣습니다.
 3. 맨 위 안내 문구와 끝의 제품 링크·할인코드 안내는 `blog/closing.json` 한 곳에서 모든 글에 붙습니다. 매일 작업에서는 바꾸지 않습니다. 제품 사진만 `product_img`로 글마다 바꿀 수 있습니다. 할인율과 코드는 계정 주인이 알려 준 적이 없으니 쓰지 않습니다.
 4. `python3 scripts/build_blog.py <출력>/index.html`로 만들고 눈으로 확인한 뒤, 아티팩트 288ea619-f83d-43b0-9f6f-b87097e76a08(시어드 블로그 발행함)을 갱신합니다.
-5. 마지막에 `blog/ready.json`의 `id`와 `title`을 바꿔 main에 푸시합니다. 이 푸시가 텔레그램 알림을 보내므로 글마다 한 번만 바꿉니다.
+5. 마지막에 `blog/ready.json`의 `id`와 `title`을 바꿔 main에 푸시합니다. 이 푸시가 텔레그램 알림을 보내므로 글마다 한 번만 바꿉니다. 같은 커밋에 `python3 scripts/blog_status.py ready <날짜>` 결과를 넣습니다.
+6. 계정 주인이 발행했다고 말하면 `python3 scripts/blog_status.py published <날짜>`를 실행해 main에 올립니다. 준비된 지 24시간이 지나도 이 기록이 없으면 blog-remind가 텔레그램으로 글마다 한 번 알립니다. (2026-12-26 계정 주인 요청)
 
 블록 종류: `h` 소제목, `p` 문단, `list` 목록, `steps` 순서, `img`+`alt` 사진, `link` 주소, `small` 작은 글씨.
