@@ -1,4 +1,8 @@
-"""posts/<오늘 날짜>/ 의 카드를 캐러셀로 발행한다. posted.json이 있으면 건너뛴다."""
+"""오늘(한국시간) 카드를 캐러셀로 발행한다. posted.json이 있으면 건너뛴다.
+
+posts/<날짜>/ 매일 정오 게시물, races/<날짜>/ 금요일 아침 대회 소식.
+한 번에 한 편만 발행하고, 둘 다 남아 있으면 posts가 먼저다.
+"""
 import csv
 import json
 import os
@@ -9,6 +13,8 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from ig import ApiError, call, find_account
+
+ROOTS = ("posts", "races")
 
 
 def wait(base, container):
@@ -48,7 +54,7 @@ def publish(folder, base, uid, raw):
 
 def write_history():
     rows = []
-    for done in sorted(Path("posts").glob("*/posted.json")):
+    for done in sorted((d for r in ROOTS for d in Path(r).glob("*/posted.json")), key=lambda d: (d.parent.name, d.parts[0] != "races")):
         posted = json.loads(done.read_text())
         spec = json.loads((done.parent / "content.json").read_text(encoding="utf-8"))
         rows.append([done.parent.name, spec["category"], spec["topic"], posted["id"], posted.get("permalink", "")])
@@ -61,13 +67,12 @@ def write_history():
 
 def main():
     today = datetime.now(timezone(timedelta(hours=9))).date().isoformat()  # 한국시간
-    folder = Path("posts") / today
-    if not (folder / "caption.txt").exists():
-        print(f"{folder}: 발행할 카드가 없습니다.")
+    ready = [f for f in (Path(r) / today for r in ROOTS) if (f / "caption.txt").exists()]
+    waiting = [f for f in ready if not (f / "posted.json").exists()]
+    if not waiting:
+        print(f"{today}: " + ("이미 발행했습니다." if ready else "발행할 카드가 없습니다."))
         return
-    if (folder / "posted.json").exists():
-        print(f"{folder}: 이미 발행했습니다.")
-        return
+    folder = waiting[0]
     base, uid = find_account()
     sha = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
     try:
