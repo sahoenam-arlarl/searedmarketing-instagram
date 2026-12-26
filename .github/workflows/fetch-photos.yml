@@ -4,6 +4,8 @@ on:
   schedule:
     - cron: "0 0 * * *" # 매일 한국시간 09:00, 카드 제작 전에
   push:
+    # main에서는 돌리지 않는다. 합치는 시각이 정오 발행과 겹치면 API 호출 한도를 나눠 쓰게 된다
+    branches-ignore: [main]
     paths: [".github/workflows/fetch-photos.yml", "scripts/fetch_photos.py"]
 permissions:
   contents: write
