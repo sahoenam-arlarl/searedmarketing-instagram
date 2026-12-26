@@ -17,3 +17,22 @@
 | runner-dark-gym.jpg | 슬래드러너 정면, 어두운 홈짐 | 1440x1440 | https://www.instagram.com/p/CnK7YzNBqxq/ |
 | mountain-side.jpg | S마운틴 옆모습 | 1440x1790 | https://www.instagram.com/p/C9lzH3-SYax/ |
 | mountain-front.jpg | S마운틴 앞모습 | 1440x1790 | https://www.instagram.com/p/C9lzH3-SYax/ |
+
+## 공식 사이트 대표 사진
+
+2026-12-26 계정 주인이 본사(@searedkorea) 사진을 써도 된다고 했습니다. 같은 본사의 공식 사이트 사진도 여기에 맞춰 받았습니다. 사진 안에 로고가 있으니 로고를 겹쳐 넣지 않습니다.
+
+| 파일 | 내용 | 크기 | 원본 페이지 |
+|---|---|---|---|
+| site-sled-studio.jpg | 슬래드러너, 밝은 스튜디오 | 1254x1254 | https://searedkorea.com/product/sled |
+| site-sled-dark.jpg | 슬래드러너, 어두운 스튜디오 | 1254x1254 | https://searedkorea.com/product/sled |
+| site-sled-white.jpg | 슬래드러너, 흰 배경 | 1000x1000 | https://searedkorea.com/product/sled |
+| site-sled-push.jpg | 슬래드러너에서 미는 동작을 하는 사람 | 1000x1000 | https://searedkorea.com/product/sled |
+| site-mountain-studio.jpg | S마운틴, 밝은 스튜디오 | 1254x1254 | https://searedkorea.com/product/s_mountain |
+| site-mountain-dark.jpg | S마운틴, 어두운 스튜디오 | 1254x1254 | https://searedkorea.com/product/s_mountain |
+| site-mountain-white.jpg | S마운틴 평지 상태, 흰 배경 | 1080x1080 | https://searedkorea.com/product/s_mountain |
+| site-climb-k.jpg | 시어드클라임K 계단 운동기구 | 1254x1254 | https://searedkorea.com/product/climb_k |
+| site-climb-m.jpg | 시어드클라임M 계단 운동기구 | 1254x1254 | https://searedkorea.com/product/climb_m |
+| site-climb-s.jpg | 시어드클라임S 계단 운동기구 | 1254x1254 | https://searedkorea.com/product/climb_s |
+| site-rower.jpg | 시어드로잉 R100 | 1254x1254 | https://searedkorea.com/product/searedrowerR100 |
+| site-ski.jpg | 시어드스키 S100 | 1254x1254 | https://searedkorea.com/product/searedskiS100 |
