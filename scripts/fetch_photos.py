@@ -11,8 +11,10 @@ import re
 import sys
 import urllib.parse
 import urllib.request
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+import ig
 from ig import FB, TOKEN, ApiError, call, find_account
 
 SITE = "https://searedkorea.com"
@@ -102,7 +104,10 @@ def main():
     index = json.loads(index_path.read_text(encoding="utf-8")) if index_path.exists() else []
     have = {row["file"] for row in index}
     sources = {"공식 사이트": site_photos}
-    if TOKEN:
+    hour = datetime.now(timezone(timedelta(hours=9))).hour
+    if 10 <= hour < 13:  # 예약이 늦게 시작된 날. 정오 발행이 쓸 호출 한도를 남겨 둔다
+        print("정오 발행 시간대라 인스타그램은 건너뜁니다.")
+    elif TOKEN:
         account = functools.lru_cache(find_account)  # 호출 한도를 아끼려고 한 번만 찾는다
         sources["@searedmarketing"] = lambda: account_photos("searedmarketing", own_posts(account()))
         sources[f"@{HQ}"] = lambda: account_photos(HQ, hq_posts(account()))
@@ -131,6 +136,8 @@ def main():
             new += 1
         print(f"{name}: 사진 {len(photos)}장 중 새 사진 {new}장")
     index_path.write_text(json.dumps(index, ensure_ascii=False, indent=1), encoding="utf-8")
+    if ig.usage:
+        print("앱 호출 한도 사용률(%):", ig.usage)
     if len(failed) == len(sources):
         sys.exit("모든 출처에서 실패했습니다.")
 
