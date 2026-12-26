@@ -5,6 +5,7 @@
 <저장 폴더>/inbox/에 새 사진만 더하고 inbox/index.json에 출처를 적는다.
 한 출처가 실패해도 나머지는 계속 받는다.
 """
+import functools
 import json
 import re
 import sys
@@ -64,13 +65,13 @@ def account_photos(name, posts):
                        "type": m.get("media_type"), "caption": (post.get("caption") or "")[:300]}
 
 
-def own_posts():
-    base, uid = find_account()
+def own_posts(account):
+    base, uid = account
     return call(base, f"{uid}/media?limit=50&fields={media_fields(True)}").get("data", [])
 
 
-def hq_posts():
-    base, uid = find_account()
+def hq_posts(account):
+    base, uid = account
     if base != FB:
         raise ApiError("이 토큰 방식으로는 다른 계정을 읽을 수 없습니다")
     error = None
@@ -79,6 +80,8 @@ def hq_posts():
         try:
             return call(base, f"{uid}?fields={query}")["business_discovery"].get("media", {}).get("data", [])
         except ApiError as e:
+            if '"code":4,' in str(e):  # 호출 한도 초과는 더 불러도 소용없다
+                raise
             error = error or e
     raise error
 
@@ -100,8 +103,9 @@ def main():
     have = {row["file"] for row in index}
     sources = {"공식 사이트": site_photos}
     if TOKEN:
-        sources["@searedmarketing"] = lambda: account_photos("searedmarketing", own_posts())
-        sources[f"@{HQ}"] = lambda: account_photos(HQ, hq_posts())
+        account = functools.lru_cache(find_account)  # 호출 한도를 아끼려고 한 번만 찾는다
+        sources["@searedmarketing"] = lambda: account_photos("searedmarketing", own_posts(account()))
+        sources[f"@{HQ}"] = lambda: account_photos(HQ, hq_posts(account()))
     failed = []
     for name, read in sources.items():
         try:
