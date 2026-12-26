@@ -1,0 +1,31 @@
+name: fetch-photos
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 0 * * *" # 매일 한국시간 09:00, 카드 제작 전에
+  push:
+    paths: [".github/workflows/fetch-photos.yml", "scripts/fetch_photos.py"]
+permissions:
+  contents: write
+concurrency: fetch-photos
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: photo-inbox
+          path: photo-inbox
+      - run: python3 scripts/fetch_photos.py photo-inbox
+        env:
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          IG_USER_ID: ${{ vars.IG_USER_ID }}
+      - name: photo-inbox 브랜치에 새 사진 저장
+        working-directory: photo-inbox
+        run: |
+          git config user.name github-actions
+          git config user.email github-actions@users.noreply.github.com
+          git add inbox
+          git diff --cached --quiet || (git commit -m "Fetch photos" && git push origin HEAD:photo-inbox)
