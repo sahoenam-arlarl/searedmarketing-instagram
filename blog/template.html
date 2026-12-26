@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>시어드 블로그 발행함</title>
+<meta name="claude:search" content="시어드코리아 네이버 블로그에 올릴 운동·건강 글을 복사하는 페이지. 제목과 본문을 버튼으로 복사하고 네이버 글쓰기로 이동한다. 블로그 초안함, 복사 붙여넣기 도구.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#161616);--ink:light-dark(#1b1b1b,#f1f1f1);--mut:light-dark(#626262,#ababab);--line:light-dark(#dcdcdc,#3a3a3a);--go:light-dark(#c9321f,#ff8576);--on:light-dark(#fff,#2b0a06)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 "Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+header{background:#c9321f;color:#fff;padding:24px 16px}
+header>*,main{max-width:700px;margin-inline:auto}
+header p{margin:0;font-size:15px}
+h1{font-size:clamp(24px,5vw,34px);line-height:1.3;margin:4px 0 0}
+main{padding:20px 16px 60px}
+button,textarea{font:inherit;color:inherit}
+button,.go{display:flex;align-items:center;justify-content:center;width:100%;min-height:54px;border:0;border-radius:8px;background:var(--go);color:var(--on);font-weight:700;cursor:pointer;text-decoration:none;text-align:center;padding:8px}
+.b{background:none;color:var(--go);border:2px solid var(--go)}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.act{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media(max-width:480px){.act{grid-template-columns:1fr 1fr}.act .go{grid-column:1/-1}}
+#msg{min-height:28px;margin:10px 0;color:var(--mut)}
+#pick{margin-bottom:20px}#pick p{margin:0 0 6px;font-weight:700}
+#pick button{justify-content:flex-start;text-align:left;font-weight:400;line-height:1.45;padding:10px 12px;margin-bottom:6px;background:none;color:var(--ink);border:1px solid var(--line)}
+#pick button[aria-pressed=true]{border:2px solid var(--go);font-weight:700}
+label{display:block;font-weight:700;margin-top:18px}
+textarea{width:100%;background:var(--bg);border:1px solid var(--mut);border-radius:8px;padding:10px;margin-bottom:10px}
+article{border-top:1px solid var(--line);margin-top:22px;padding-top:8px}
+article h3{font-size:21px;line-height:1.4;margin:34px 0 6px}article img{width:100%;max-width:460px;display:block;margin:16px auto}
+article a{color:var(--go)}article .s{font-size:14px;color:var(--mut)}
+</style></head><body>
+<header><p>네이버 블로그에 올릴 글</p><h1 id="t"></h1></header>
+<main>
+<nav id="pick" aria-label="글 선택" hidden></nav>
+<div class="act"><button id="ct">제목 복사</button><button id="cb">본문 복사</button><a class="go b" href="https://blog.naver.com/kvdvm/postwrite" target="_blank" rel="noopener">네이버 글쓰기</a></div>
+<p id="msg" role="status">제목을 복사해 붙여넣고, 돌아와서 본문을 복사하세요.</p>
+<label for="n" id="nl"></label>
+<textarea id="n" rows="3" placeholder="선택 사항입니다. 적으면 본문에 함께 들어갑니다"></textarea>
+<button class="b" id="cn">사진 없이 본문 복사</button>
+<article id="a"></article>
+</main>
+<script>{
+const D=/*DATA*/{},P=D.posts,$=i=>document.getElementById(i),E=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let p=P[0];
+const get=k=>{try{return localStorage.getItem(k)}catch{return null}},put=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
+const br=s=>E(s).replace(/\n/g,'<br>'),gap='<p><br></p>';
+// mode: page = 미리보기용 내장 사진, copy = 네이버가 가져갈 공개 주소, text = 사진 없음
+const block=(b,m,n)=>b.h?(m=='page'?'':gap)+`<h3><b>${E(b.h)}</b></h3>`:b.p?`<p>${br(b.p)}</p>`:b.steps?`<ol>${b.steps.map(x=>`<li>${E(x)}</li>`).join('')}</ol>`:b.list?`<ul>${b.list.map(x=>`<li>${E(x)}</li>`).join('')}</ul>`:
+ b.link?`<p><a href="${E(b.link)}" target="_blank" rel="noopener">${E(b.link)}</a></p>`:b.small?`<p class="s">${br(b.small)}</p>`:
+ b.img?(m=='text'?'':`<p><img src="${m=='page'?b.data:b.url}" alt="${E(b.alt||'')}"></p>`):b.note&&n?`<h3><b>${E(D.note)}</b></h3><p>${br(n)}</p>`:'';
+const html=m=>{const n=$('n').value.trim();return p.blocks.map(b=>block(b,m,n)).join('')+`<p>${p.tags.map(t=>'#'+E(t)).join(' ')}</p>`};
+const plain=()=>{const n=$('n').value.trim();return p.blocks.map(b=>b.h||b.p||b.link||b.small||(b.list&&b.list.map(x=>'· '+x).join('\n'))||(b.steps&&b.steps.map((x,i)=>i+1+'. '+x).join('\n'))||(b.note&&n?D.note+'\n'+n:'')).filter(Boolean).join('\n\n')+'\n\n'+p.tags.map(t=>'#'+t).join(' ')};
+const draw=()=>{$('t').textContent=p.title;$('a').innerHTML=html('page')};
+const load=()=>{$('n').value=get('n'+p.id)||'';draw()};
+const copy=async(text,rich,ok)=>{let done=false;
+ const f=e=>{e.preventDefault();e.stopImmediatePropagation();e.clipboardData.setData('text/plain',text);if(rich)e.clipboardData.setData('text/html',rich);done=true};
+ document.addEventListener('copy',f,true);try{document.execCommand('copy')}catch{}document.removeEventListener('copy',f,true);
+ if(!done)try{await navigator.clipboard.writeText(text);done=true;if(rich)ok='글자만 복사했습니다. 사진은 따로 넣어 주세요.'}catch{}
+ $('msg').textContent=done?ok:'복사하지 못했습니다. 아래 글을 길게 눌러 직접 복사해 주세요.'};
+$('nl').textContent=D.note;
+$('ct').onclick=()=>copy(p.title,'','제목을 복사했습니다. 네이버 제목 칸에 붙여넣으세요.');
+$('cb').onclick=()=>copy(plain(),html('copy'),'본문을 복사했습니다. 네이버 본문에 붙여넣고 발행하세요.');
+$('cn').onclick=()=>copy(plain(),html('text'),'사진 없이 본문을 복사했습니다.');
+$('n').oninput=()=>{put('n'+p.id,$('n').value);draw()};
+if(P.length>1){const k=$('pick');k.hidden=false;
+ k.innerHTML=`<p>준비된 글 ${P.length}편, 올릴 글을 누르세요</p>`+P.map((x,i)=>`<button data-i="${i}" aria-pressed="${!i}">${E(x.title)} (${E(x.id.slice(5,10))})</button>`).join('');
+ k.onclick=e=>{const b=e.target.closest('button');if(!b)return;p=P[b.dataset.i];k.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x==b));load();$('msg').textContent='제목을 복사해 붙여넣고, 돌아와서 본문을 복사하세요.';$('ct').scrollIntoView({block:'center'})}}
+load();
+}</script></body></html>

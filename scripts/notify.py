@@ -60,13 +60,18 @@ def result_text():
     return None  # 새로 발행한 것이 없으면 알리지 않는다
 
 
-if sys.argv[1:] == ["test"]:
-    problem = send("🔔 [시어드] 인스타그램 발행 알림이 연결되었습니다.")
-    if problem and TOKEN and CHAT:
-        problem += "\n진단: " + diagnose()
-    sys.exit(problem and f"실패: {problem}")
-try:
-    text = result_text()
-    print("알릴 내용이 없습니다." if text is None else send(text) or "텔레그램 알림을 보냈습니다.")
-except Exception as e:
-    print(f"알림을 건너뜁니다 ({type(e).__name__})")
+def main():
+    if sys.argv[1:] == ["test"]:
+        problem = send("🔔 [시어드] 인스타그램 발행 알림이 연결되었습니다.")
+        if problem and TOKEN and CHAT:
+            problem += "\n진단: " + diagnose()
+        sys.exit(problem and f"실패: {problem}")
+    try:
+        text = result_text()
+        print("알릴 내용이 없습니다." if text is None else send(text) or "텔레그램 알림을 보냈습니다.")
+    except Exception as e:
+        print(f"알림을 건너뜁니다 ({type(e).__name__})")
+
+
+if __name__ == "__main__":
+    main()
