@@ -1,0 +1,54 @@
+{
+ "scenes": [
+  {
+   "photo": "assets/photos/runner-yellow-wall.jpg",
+   "title": "전원 코드가<br>없는 <b>트레드밀</b>",
+   "dark": true,
+   "focus": [
+    0.5,
+    0.55
+   ],
+   "sec": 2.6
+  },
+  {
+   "photo": "assets/photos/runner-window-side.jpg",
+   "title": "모터 대신<br><b>내 발</b>이 벨트를<br>움직입니다",
+   "focus": [
+    0.5,
+    0.75
+   ],
+   "sec": 3
+  },
+  {
+   "photo": "assets/photos/runner-white-room.jpg",
+   "title": "천천히 걸으면<br>벨트도 <b>천천히</b>",
+   "text": "속도 버튼을 누르지 않아도 됩니다",
+   "focus": [
+    0.5,
+    0.6
+   ],
+   "sec": 3
+  },
+  {
+   "photo": "assets/photos/runner-dark-gym.jpg",
+   "title": "힘껏 달리면<br>벨트도 <b>빠르게</b>",
+   "text": "처음에는 손잡이를 잡고 걷기부터",
+   "dark": true,
+   "focus": [
+    0.5,
+    0.75
+   ],
+   "sec": 3
+  },
+  {
+   "photo": "assets/photos/runner-livingroom.jpg",
+   "title": "시어드 무동력 트레드밀<br><b>슬래드러너</b>",
+   "text": "자세한 내용은 searedkorea.com",
+   "focus": [
+    0.5,
+    0.5
+   ],
+   "sec": 3.2
+  }
+ ]
+}
