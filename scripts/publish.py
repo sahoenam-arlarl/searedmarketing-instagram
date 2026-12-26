@@ -1,4 +1,8 @@
-"""posts/<오늘 날짜>/ 의 카드를 캐러셀로 발행한다. posted.json이 있으면 건너뛴다."""
+"""오늘(한국시간) 카드(캐러셀)나 릴스를 발행한다. posted.json이 있으면 건너뛴다.
+
+posts/<날짜>/ 매일 정오 게시물, races/<날짜>/ 금요일 아침 대회 소식, reels/<날짜>/ 토요일 저녁 릴스.
+한 번에 한 편만 발행하고, 여러 편이 남아 있으면 이 순서대로다.
+"""
 import csv
 import json
 import os
@@ -10,6 +14,8 @@ from pathlib import Path
 
 from ig import ApiError, call, find_account
 
+ROOTS = ("posts", "races", "reels")
+
 
 def wait(base, container):
     for _ in range(30):
@@ -17,20 +23,33 @@ def wait(base, container):
         if status == "FINISHED":
             return
         if status in ("ERROR", "EXPIRED"):
-            sys.exit(f"이미지 처리 실패: {container} {status}")
+            sys.exit(f"이미지·영상 처리 실패: {container} {status}")
         time.sleep(10)
-    sys.exit(f"이미지 처리 시간 초과: {container}")
+    sys.exit(f"이미지·영상 처리 시간 초과: {container}")
 
 
-def publish(folder, base, uid, raw):
+def carousel(folder, base, uid, raw, caption):
     images = sorted(folder.glob("[0-9][0-9].jpg"))
     if not 2 <= len(images) <= 10:
         sys.exit(f"{folder}: 이미지는 2~10장이어야 합니다 (현재 {len(images)}장)")
     children = [call(base, f"{uid}/media", image_url=f"{raw}/{p.as_posix()}", is_carousel_item="true")["id"] for p in images]
     for c in children:
         wait(base, c)
+    return call(base, f"{uid}/media", media_type="CAROUSEL", children=",".join(children), caption=caption)["id"]
+
+
+def reel(folder, base, uid, raw, caption):
+    if not (folder / "reel.mp4").exists() or not (folder / "cover.jpg").exists():
+        sys.exit(f"{folder}: reel.mp4와 cover.jpg가 있어야 합니다")
+    url = f"{raw}/{folder.as_posix()}"
+    return call(base, f"{uid}/media", media_type="REELS", video_url=f"{url}/reel.mp4", cover_url=f"{url}/cover.jpg",
+                share_to_feed="true", caption=caption)["id"]
+
+
+def publish(folder, base, uid, raw):
     caption = (folder / "caption.txt").read_text(encoding="utf-8").strip()
-    parent = call(base, f"{uid}/media", media_type="CAROUSEL", children=",".join(children), caption=caption)["id"]
+    make = reel if folder.parts[0] == "reels" else carousel
+    parent = make(folder, base, uid, raw, caption)
     wait(base, parent)
     posted = {"id": call(base, f"{uid}/media_publish", creation_id=parent)["id"]}
     done = folder / "posted.json"
@@ -48,7 +67,7 @@ def publish(folder, base, uid, raw):
 
 def write_history():
     rows = []
-    for done in sorted(Path("posts").glob("*/posted.json")):
+    for done in sorted((d for r in ROOTS for d in Path(r).glob("*/posted.json")), key=lambda d: (d.parent.name, d.parts[0] != "races")):
         posted = json.loads(done.read_text())
         spec = json.loads((done.parent / "content.json").read_text(encoding="utf-8"))
         rows.append([done.parent.name, spec["category"], spec["topic"], posted["id"], posted.get("permalink", "")])
@@ -61,13 +80,12 @@ def write_history():
 
 def main():
     today = datetime.now(timezone(timedelta(hours=9))).date().isoformat()  # 한국시간
-    folder = Path("posts") / today
-    if not (folder / "caption.txt").exists():
-        print(f"{folder}: 발행할 카드가 없습니다.")
+    ready = [f for f in (Path(r) / today for r in ROOTS) if (f / "caption.txt").exists()]
+    waiting = [f for f in ready if not (f / "posted.json").exists()]
+    if not waiting:
+        print(f"{today}: " + ("이미 발행했습니다." if ready else "발행할 것이 없습니다."))
         return
-    if (folder / "posted.json").exists():
-        print(f"{folder}: 이미 발행했습니다.")
-        return
+    folder = waiting[0]
     base, uid = find_account()
     sha = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
     try:
