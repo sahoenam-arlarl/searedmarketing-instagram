@@ -2,16 +2,20 @@
 
 reel.json: {"scenes": [{"photo": "assets/photos/a.jpg", "title": "첫 줄<br>둘째 줄", "text": "설명",
                         "dark": true, "focus": [0.5, 0.5], "sec": 3}]}
-photo는 저장소 기준 경로, focus는 잘라 낼 때 남길 중심(가로, 세로)이다. dark, focus, sec, text는 없어도 된다.
+"music"에 bright, groove, drive 중 하나를 적으면 그 분위기로, 없으면 폴더 이름에 따라 돌아가며 고른다.
+장면 길이는 음악 박자에 맞게 조금씩 조정된다. photo는 저장소 기준 경로, focus는 잘라 낼 때 남길 중심(가로, 세로)이다. dark, focus, sec, text는 없어도 된다.
 """
 import json
 import shutil
 import subprocess
 import sys
 import tempfile
+import zlib
 from pathlib import Path
 
 from PIL import Image, ImageOps
+
+import sound
 
 ROOT = Path(__file__).resolve().parent.parent
 W, H, FPS = 1080, 1920, 30
@@ -58,16 +62,29 @@ def frame(bg, photo, focus, t):
 
 def main():
     folder = Path(sys.argv[1])
-    scenes = json.loads((folder / "reel.json").read_text(encoding="utf-8"))["scenes"]
-    counts = [round(s.get("sec", 3) * FPS) for s in scenes]
+    spec = json.loads((folder / "reel.json").read_text(encoding="utf-8"))
+    scenes = spec["scenes"]
+    seed = zlib.crc32(folder.resolve().name.encode())
+    style = spec.get("music") or sorted(sound.STYLES)[seed % len(sound.STYLES)]
+    if style not in sound.STYLES:
+        sys.exit(f"music은 {', '.join(sound.STYLES)} 중 하나여야 합니다.")
+    beat, at, ends = 60 / sound.STYLES[style]["bpm"], 0, []
+    for s in scenes:  # 장면이 센박에서 바뀌도록 길이를 두 박 단위로 맞춘다
+        at += 2 * max(1, round(s.get("sec", 3) / beat / 2 + 0.15))
+        ends.append(at * beat)
+    marks = [0] + [round(e * FPS) for e in ends]
+    counts = [b - a for a, b in zip(marks, marks[1:])]
     if not 3 <= len(scenes) <= 8 or not 8 <= sum(counts) / FPS <= 30:
         sys.exit("장면은 3~8개, 전체 길이는 8~30초여야 합니다.")
     photos = [ImageOps.exif_transpose(Image.open(ROOT / s["photo"])).convert("RGB") for s in scenes]
     with tempfile.TemporaryDirectory() as tmp:
         bgs = backgrounds(scenes, tmp)
+    work = tempfile.TemporaryDirectory()
+    wav = Path(work.name) / "sound.wav"
+    sound.make(wav, ends[:-1], marks[-1] / FPS, style, seed)
     enc = subprocess.Popen(
         ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
-         "-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo", "-shortest", "-vf", "scale=out_color_matrix=bt709",
+         "-i", str(wav), "-shortest", "-vf", "scale=out_color_matrix=bt709",
          "-c:v", "libx264", "-preset", "medium", "-crf", "19", "-pix_fmt", "yuv420p", "-colorspace", "bt709",
          "-color_primaries", "bt709", "-color_trc", "bt709", "-flags", "+cgop", "-c:a", "aac", "-b:a", "128k",
          "-movflags", "+faststart", str(folder / "reel.mp4")], stdin=subprocess.PIPE)
@@ -85,7 +102,8 @@ def main():
     enc.stdin.close()
     if enc.wait():
         sys.exit("영상 만들기 실패")
-    print(f"{sum(counts) / FPS:.1f}초 저장: {folder / 'reel.mp4'}")
+    work.cleanup()
+    print(f"{sum(counts) / FPS:.1f}초, 음악 {style} 저장: {folder / 'reel.mp4'}")
 
 
 if __name__ == "__main__":
