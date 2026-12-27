@@ -3,7 +3,7 @@
 reel.json: {"scenes": [{"photo": "assets/photos/a.jpg", "title": "첫 줄<br>둘째 줄", "text": "설명",
                         "dark": true, "focus": [0.5, 0.5], "sec": 3}]}
 "music"에 bright, groove, drive 중 하나를 적으면 그 분위기로, 없으면 폴더 이름에 따라 돌아가며 고른다.
-장면 길이는 음악 박자에 맞게 조금씩 조정된다. photo는 저장소 기준 경로, focus는 잘라 낼 때 남길 중심(가로, 세로)이다. dark, focus, sec, text는 없어도 된다.
+끝에는 assets/contact.json의 제품 문의 장면이 자동으로 붙는다. 장면 길이는 음악 박자에 맞게 조금씩 조정된다. photo는 저장소 기준 경로, focus는 잘라 낼 때 남길 중심(가로, 세로)이다. dark, focus, sec, text는 없어도 된다.
 """
 import json
 import shutil
@@ -28,7 +28,7 @@ CSS = """@font-face{font-family:P;src:url(%s/assets/PretendardVariable.woff2);fo
 .d{background:#17130f;color:#f4efe6}
 .t{position:absolute;left:72px;right:72px;bottom:1282px}
 h1{font-size:104px;line-height:1.14;font-weight:850;letter-spacing:-.045em}h1 b{color:#dd4035}
-p{font-size:46px;line-height:1.42;font-weight:550;letter-spacing:-.02em;margin-top:22px}
+p{font-size:46px;line-height:1.42;font-weight:550;letter-spacing:-.02em;margin-top:22px}p b{font-weight:800}
 img{position:absolute;left:72px;top:1590px;height:44px}"""
 
 
@@ -63,7 +63,8 @@ def frame(bg, photo, focus, t):
 def main():
     folder = Path(sys.argv[1])
     spec = json.loads((folder / "reel.json").read_text(encoding="utf-8"))
-    scenes = spec["scenes"]
+    contact = json.loads((ROOT / "assets/contact.json").read_text(encoding="utf-8"))
+    scenes = spec["scenes"] + [{"photo": contact["photo"], "title": contact["title"], "text": "<br>".join(contact["lines"]), "dark": True, "sec": 3.2}]
     seed = zlib.crc32(folder.resolve().name.encode())
     style = spec.get("music") or sorted(sound.STYLES)[seed % len(sound.STYLES)]
     if style not in sound.STYLES:
