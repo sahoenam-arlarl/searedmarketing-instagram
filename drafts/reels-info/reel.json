@@ -1,0 +1,55 @@
+{
+ "scenes": [
+  {
+   "photo": "posts/2026-12-25/photos/sing.jpg",
+   "title": "운동하면서<br><b>노래</b>가 나오나요?",
+   "dark": true,
+   "focus": [
+    0.4,
+    0.3
+   ],
+   "sec": 2.6
+  },
+  {
+   "photo": "posts/2026-12-25/photos/walk.jpg",
+   "title": "노래가 되면<br><b>저강도</b>",
+   "text": "천천히 걷기",
+   "focus": [
+    0.5,
+    0.5
+   ],
+   "sec": 2.6
+  },
+  {
+   "photo": "posts/2026-12-25/photos/talk.jpg",
+   "title": "대화는 되는데<br>노래는 힘들면 <b>중강도</b>",
+   "text": "빠르게 걷기",
+   "focus": [
+    0.6,
+    0.5
+   ],
+   "sec": 3
+  },
+  {
+   "photo": "posts/2026-12-25/photos/rope.jpg",
+   "title": "몇 마디에<br>숨이 차면 <b>고강도</b>",
+   "text": "달리기, 줄넘기",
+   "dark": true,
+   "focus": [
+    0.5,
+    0.55
+   ],
+   "sec": 3
+  },
+  {
+   "photo": "posts/2026-12-25/photos/pair.jpg",
+   "title": "다음 운동 때<br><b>한 문장</b> 말해 보세요",
+   "text": "저장해 두고 따라 해 보세요",
+   "focus": [
+    0.5,
+    0.3
+   ],
+   "sec": 2.8
+  }
+ ]
+}
