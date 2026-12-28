@@ -2,7 +2,7 @@
 
 reel.json: {"scenes": [{"photo": "assets/photos/a.jpg", "title": "첫 줄<br>둘째 줄", "text": "설명",
                         "dark": true, "focus": [0.5, 0.5], "sec": 3}]}
-"music"에 bright, groove, drive, battle 중 하나를 적으면 그 분위기로, 없으면 폴더 이름에 따라 돌아가며 고른다.
+"music"에 bright, groove, drive, battle 중 하나를 적으면 그 분위기로, 없으면 battle을 뺀 셋 중에서 폴더 이름에 따라 고른다.
 끝에는 assets/contact.json의 제품 문의 장면이 자동으로 붙는다. 장면 길이는 음악 박자에 맞게 조금씩 조정된다. photo 대신 "video": "assets/clips/a.mp4"를 쓰면 움직이는 장면이 된다. 영상이 장면보다 조금 짧으면 느리게 튼다.
 photo와 video는 저장소 기준 경로, focus는 잘라 낼 때 남길 중심(가로, 세로)이다. dark, focus, sec, text는 없어도 된다.
 """
@@ -85,7 +85,7 @@ def main():
     contact = json.loads((ROOT / "assets/contact.json").read_text(encoding="utf-8"))
     scenes = spec["scenes"] + [{"photo": contact["photo"], "title": contact["title"], "text": "<br>".join(contact["lines"]), "dark": True, "sec": 3.2}]
     seed = zlib.crc32(folder.resolve().name.encode())
-    style = spec.get("music") or sorted(sound.STYLES)[seed % len(sound.STYLES)]
+    style = spec.get("music") or ("bright", "drive", "groove")[seed % 3]
     if style not in sound.STYLES:
         sys.exit(f"music은 {', '.join(sound.STYLES)} 중 하나여야 합니다.")
     beat, at, ends = 60 / sound.STYLES[style]["bpm"], 0, []
