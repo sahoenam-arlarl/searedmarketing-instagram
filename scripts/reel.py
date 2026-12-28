@@ -3,7 +3,8 @@
 reel.json: {"scenes": [{"photo": "assets/photos/a.jpg", "title": "첫 줄<br>둘째 줄", "text": "설명",
                         "dark": true, "focus": [0.5, 0.5], "sec": 3}]}
 "music"에 bright, groove, drive 중 하나를 적으면 그 분위기로, 없으면 폴더 이름에 따라 돌아가며 고른다.
-끝에는 assets/contact.json의 제품 문의 장면이 자동으로 붙는다. 장면 길이는 음악 박자에 맞게 조금씩 조정된다. photo는 저장소 기준 경로, focus는 잘라 낼 때 남길 중심(가로, 세로)이다. dark, focus, sec, text는 없어도 된다.
+끝에는 assets/contact.json의 제품 문의 장면이 자동으로 붙는다. 장면 길이는 음악 박자에 맞게 조금씩 조정된다. photo 대신 "video": "assets/clips/a.mp4"를 쓰면 움직이는 장면이 된다. 영상이 장면보다 조금 짧으면 느리게 튼다.
+photo와 video는 저장소 기준 경로, focus는 잘라 낼 때 남길 중심(가로, 세로)이다. dark, focus, sec, text는 없어도 된다.
 """
 import json
 import shutil
@@ -60,6 +61,24 @@ def frame(bg, photo, focus, t):
     return out
 
 
+def clip(path, n):
+    """영상에서 장면에 쓸 n장을 고른다. 영상이 짧으면 최대 0.7배속까지 늦춘다."""
+    size = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height", "-of", "csv=p=0", path],
+                          check=True, capture_output=True, text=True).stdout.strip().split(",")
+    w, h = map(int, size[:2])
+    raw = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", path, "-vf", f"fps={FPS}", "-frames:v", str(n), "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
+                         check=True, capture_output=True).stdout
+    frames = [Image.frombytes("RGB", (w, h), raw[i:i + w * h * 3]) for i in range(0, len(raw), w * h * 3)]
+    if len(frames) < n * 0.7:
+        sys.exit(f"{path}: 영상이 장면보다 너무 짧습니다 ({len(frames) / FPS:.1f}초, 장면 {n / FPS:.1f}초)")
+    out = []
+    for k in range(n):
+        at = k * (len(frames) - 1) / max(1, n - 1) if len(frames) < n else k
+        a = int(at)
+        out.append(Image.blend(frames[a], frames[a + 1], at - a) if at - a > 0.02 and a + 1 < len(frames) else frames[a])
+    return out
+
+
 def main():
     folder = Path(sys.argv[1])
     spec = json.loads((folder / "reel.json").read_text(encoding="utf-8"))
@@ -77,7 +96,8 @@ def main():
     counts = [b - a for a, b in zip(marks, marks[1:])]
     if not 3 <= len(scenes) <= 8 or not 8 <= sum(counts) / FPS <= 30:
         sys.exit("장면은 3~8개, 전체 길이는 8~30초여야 합니다.")
-    photos = [ImageOps.exif_transpose(Image.open(ROOT / s["photo"])).convert("RGB") for s in scenes]
+    photos = [clip(str(ROOT / s["video"]), n) if "video" in s else ImageOps.exif_transpose(Image.open(ROOT / s["photo"])).convert("RGB")
+              for s, n in zip(scenes, counts)]
     with tempfile.TemporaryDirectory() as tmp:
         bgs = backgrounds(scenes, tmp)
     work = tempfile.TemporaryDirectory()
@@ -93,13 +113,14 @@ def main():
     for i, (s, n) in enumerate(zip(scenes, counts)):
         focus = s.get("focus", [0.5, 0.5])
         for k in range(n):
-            img = frame(bgs[i], photos[i], focus, k / n)
+            moving = isinstance(photos[i], list)
+            img = frame(bgs[i], photos[i][k] if moving else photos[i], focus, 0 if moving else k / n)
             if i == 0 and k == 0:
                 img.save(folder / "cover.jpg", quality=93)
             if last and k < FADE:
                 img = Image.blend(last, img, (k + 1) / (FADE + 1))
             enc.stdin.write(img.tobytes())
-        last = frame(bgs[i], photos[i], focus, 1)
+        last = frame(bgs[i], photos[i][-1] if moving else photos[i], focus, 0 if moving else 1)
     enc.stdin.close()
     if enc.wait():
         sys.exit("영상 만들기 실패")
