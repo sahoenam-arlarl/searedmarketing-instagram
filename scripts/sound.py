@@ -1,8 +1,11 @@
-"""릴스 배경음악과 효과음을 계산으로 직접 만든다. 외부 음원을 쓰지 않으므로 음원 사용 허락이 필요 없다.
+"""릴스 배경음악과 효과음을 계산으로 직접 만든다. redline만 계정 주인이 만든 곡을 쓴다.
 
 reel.py가 부른다. 장면이 바뀌는 시각(박자)에 맞춰 효과음을 넣고, 곡은 seed마다 조와 멜로디가 달라진다.
 """
+import subprocess
+import sys
 import wave
+from pathlib import Path
 
 import numpy as np
 
@@ -13,7 +16,10 @@ STYLES = {
     "groove": dict(bpm=96, chords=[5, 3, 0, 4], kick="x......x..x.....", clap="....x.......x...", hat="x.x.x.x.x.x.x.xx", tone="keys"),
     "drive": dict(bpm=124, chords=[5, 5, 3, 4], kick="x...x...x...x..x", clap="....x.......x...", hat="..x...x...x...x.", tone="bass"),
     "battle": dict(level=0.66, bpm=140),  # 제품 릴스용. 크게 치는 드럼과 북이 주인공이다 (battle 함수)
+    # 제품 릴스용. 계정 주인이 만든 곡 "Redline Sovereign". drops는 비트가 터지는 시각(초)이고 첫 전환에 맞춘다
+    "redline": dict(bpm=126.68, file="redline-sovereign.mp3", drops=[39.39, 106.97, 47.93, 30.87]),
 }
+TRACKS = Path("/mnt/project-files/instagram/music")  # 저장소가 공개라서 원곡은 올리지 않고 프로젝트 파일에 둔다
 SCALE = [0, 2, 4, 5, 7, 9, 11]  # 장음계
 
 
@@ -210,8 +216,36 @@ def battle(cuts, total, rng):
     return tonal.buf * duck * 0.9 + np.tanh(hits * 1.1) * 1.1 + fx.buf, wet
 
 
-def make(path, cuts, total, style, seed):
+def track(path, cuts, total, s, part):
+    """곡에서 part번째 터지는 부분을 첫 전환에 맞춰 잘라 쓴다."""
+    source = TRACKS / s["file"]
+    if not source.exists():
+        sys.exit(f"{source}가 없습니다. music을 battle로 바꿔 만드세요.")
+    start = s["drops"][part % len(s["drops"])] - cuts[0]
+    raw = subprocess.run(["ffmpeg", "-loglevel", "error", "-ss", str(start), "-t", str(total), "-i", str(source),
+                          "-ac", "2", "-ar", str(SR), "-f", "f32le", "-"], check=True, capture_output=True).stdout
+    out = np.frombuffer(raw, "<f4").reshape(-1, 2).T[:, :int(total * SR)]
+    out = out / out.std() * 0.34  # 고른 부분마다 음량이 달라 똑같이 맞춘다
+    fx, rng = Mix(total), np.random.default_rng(part)
+    for i, c in enumerate(cuts):
+        fx.add(whoosh(rng, 0.5), c - 0.32, 0.12, 0.3 if i % 2 else -0.3)
+    out = np.tanh(out + fx.buf[:, :out.shape[1]]) * 0.57
+    head, tail = int(0.01 * SR), int(1.2 * SR)
+    out[:, :head] *= np.linspace(0, 1, head)
+    out[:, -tail:] *= np.cos(np.linspace(0, np.pi / 2, tail))
+    save(path, out)
+
+
+def save(path, out):
+    with wave.open(str(path), "wb") as w:
+        w.setnchannels(2), w.setsampwidth(2), w.setframerate(SR)
+        w.writeframes((np.clip(out.T, -1, 1) * 32767).astype("<i2").tobytes())
+
+
+def make(path, cuts, total, style, seed, part=0):
     """cuts: 장면이 바뀌는 시각(초), total: 전체 길이(초). path에 wav를 쓴다."""
+    if "file" in STYLES[style]:
+        return track(path, cuts, total, STYLES[style], part)
     rng = np.random.default_rng(seed)
     dry, wet = battle(cuts, total, rng) if style == "battle" else song(cuts, total, STYLES[style], rng)
     tail = int(1.3 * SR)
@@ -225,9 +259,7 @@ def make(path, cuts, total, style, seed):
     level = 0.64 * STYLES[style].get("level", 1)
     fade = int(0.9 * SR)
     out[:, -fade:] *= np.cos(np.linspace(0, np.pi / 2, fade)) ** 1.2
-    with wave.open(str(path), "wb") as w:
-        w.setnchannels(2), w.setsampwidth(2), w.setframerate(SR)
-        w.writeframes((np.clip(out.T * level, -1, 1) * 32767).astype("<i2").tobytes())
+    save(path, out * level)
 
 
 def song(cuts, total, s, rng):

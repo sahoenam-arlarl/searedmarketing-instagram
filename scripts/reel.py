@@ -2,7 +2,8 @@
 
 reel.json: {"scenes": [{"photo": "assets/photos/a.jpg", "title": "첫 줄<br>둘째 줄", "text": "설명",
                         "dark": true, "focus": [0.5, 0.5], "sec": 3}]}
-"music"에 bright, groove, drive, battle 중 하나를 적으면 그 분위기로, 없으면 battle을 뺀 셋 중에서 폴더 이름에 따라 고른다.
+"music"에 bright, groove, drive, battle, redline 중 하나를 적으면 그 분위기로, 없으면 앞의 셋 중에서 폴더 이름에 따라 고른다.
+redline은 "part"(0~3)로 곡의 어느 부분을 쓸지 정한다.
 끝에는 assets/contact.json의 제품 문의 장면이 자동으로 붙는다. 장면 길이는 음악 박자에 맞게 조금씩 조정된다. photo 대신 "video": "assets/clips/a.mp4"를 쓰면 움직이는 장면이 된다. 영상이 장면보다 조금 짧으면 느리게 튼다.
 photo와 video는 저장소 기준 경로, focus는 잘라 낼 때 남길 중심(가로, 세로)이다. dark, focus, sec, text는 없어도 된다.
 """
@@ -102,7 +103,7 @@ def main():
         bgs = backgrounds(scenes, tmp)
     work = tempfile.TemporaryDirectory()
     wav = Path(work.name) / "sound.wav"
-    sound.make(wav, ends[:-1], marks[-1] / FPS, style, seed)
+    sound.make(wav, ends[:-1], marks[-1] / FPS, style, seed, spec.get("part", 0))
     enc = subprocess.Popen(
         ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
          "-i", str(wav), "-shortest", "-vf", "scale=out_color_matrix=bt709",
