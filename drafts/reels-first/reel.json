@@ -1,5 +1,5 @@
 {
- "music": "bright",
+ "music": "battle",
  "scenes": [
   {
    "video": "assets/clips/push-feet-2.mp4",
@@ -33,13 +33,12 @@
   {
    "video": "assets/clips/push-feet-3.mp4",
    "title": "힘껏 밀면<br>벨트도 <b>빠르게</b>",
-   "text": "실제 대회에서 미는 모습이에요",
    "dark": true,
    "focus": [
     0.5,
     0.5
    ],
-   "sec": 2
+   "sec": 1.7
   },
   {
    "photo": "assets/photos/runner-livingroom.jpg",

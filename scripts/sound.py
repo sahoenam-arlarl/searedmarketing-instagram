@@ -12,6 +12,7 @@ STYLES = {
     "bright": dict(bpm=112, chords=[0, 4, 5, 3], kick="x...x...x...x...", clap="....x.......x...", hat="..x...x...x...xx", tone="pluck"),
     "groove": dict(bpm=96, chords=[5, 3, 0, 4], kick="x......x..x.....", clap="....x.......x...", hat="x.x.x.x.x.x.x.xx", tone="keys"),
     "drive": dict(bpm=124, chords=[5, 5, 3, 4], kick="x...x...x...x..x", clap="....x.......x...", hat="..x...x...x...x.", tone="bass"),
+    "battle": dict(bpm=140),  # 제품 릴스용. 북과 거친 기타가 끝까지 몰아친다 (battle 함수)
 }
 SCALE = [0, 2, 4, 5, 7, 9, 11]  # 장음계
 
@@ -92,9 +93,129 @@ def bell(freq):
     return sum(np.sin(2 * np.pi * freq * r * t) * a * np.exp(-t * d) for r, a, d in ((1, 1, 3), (2.0, 0.5, 5), (3.01, 0.22, 8), (4.2, 0.1, 12)))
 
 
+def saw(freq, n):
+    t = np.arange(n) / SR
+    return sum(np.sin(2 * np.pi * freq * k * t) / k for k in range(1, int(min(40, 9000 / freq)) + 1))
+
+
+def guitar(freq, sec, mute):
+    """거칠게 찌그러뜨린 파워코드(근음, 5도, 옥타브). mute면 짧게 끊어 친다."""
+    n = int(sec * SR)
+    t = np.arange(n) / SR
+    x = sum(saw(freq * r * d, n) for r in (1, 1.498, 2) for d in (0.997, 1.004)) * np.exp(-t * (16 if mute else 1.6))
+    x = band(np.tanh(x * 1.6), 85, 3800 if not mute else 2200)
+    return x * np.minimum(1, t / 0.003) * np.minimum(1, (n - np.arange(n)) / (0.015 * SR)) / 2.2
+
+
+def brass(freq, sec):
+    n = int(sec * SR)
+    t = np.arange(n) / SR
+    out = np.zeros(n)
+    for k in range(1, 16):  # 세게 불수록 높은 배음이 뒤늦게 열린다
+        out += np.sin(2 * np.pi * freq * k * t) / k ** 0.8 * (1 - np.exp(-t * 90 / k)) * np.exp(-t * (2 + 0.5 * k))
+    return out * np.minimum(1, (n - np.arange(n)) / (0.03 * SR))
+
+
+def taiko(rng, freq=62, sec=0.7):
+    t = np.arange(int(sec * SR)) / SR
+    x = np.sin(2 * np.pi * (freq * t + freq * 1.1 / 22 * (1 - np.exp(-t * 22)))) * np.exp(-t * 6.5)
+    skin = band(rng.standard_normal(len(t)), 180, 1500) * np.exp(-t * 45)
+    return np.tanh((x + skin / np.abs(skin).max() * 0.5) * 1.7)
+
+
+def battle(cuts, total, rng):
+    beat = 60 / STYLES["battle"]["bpm"]
+    step, drop, last = beat / 4, cuts[0], cuts[-1]
+    key = 38 + int(rng.integers(-2, 3))  # 기타 가장 낮은 줄 부근
+    minor = [0, 2, 3, 5, 7, 8, 10]
+    roots = [[0, 0, 5, 6], [0, 5, 6, 0], [0, 6, 5, 6]][int(rng.integers(3))]
+    chug = ["x.xxx.xxx.xxx.xx", "x..xx.x.x..xx.xx", "xxx.xxx.xxx.x.x."][int(rng.integers(3))]
+    run = [[0, 7, 12, 7, 15, 7, 12, 7], [0, 12, 7, 12, 3, 12, 7, 12], [12, 7, 3, 7, 0, 7, 3, 7]][int(rng.integers(3))]
+    tonal, drum, fx = Mix(total), Mix(total), Mix(total)
+    big, small = taiko(rng), taiko(rng, 105, 0.35)
+    t = np.arange(int(0.34 * SR)) / SR
+    kick = np.tanh(2.2 * np.sin(2 * np.pi * (50 * t + 150 / 38 * (1 - np.exp(-t * 38)))) * np.exp(-t * 10))
+    noise = band(rng.standard_normal(len(t)), 700, 8000)
+    snare = np.tanh(noise / np.abs(noise).max() * 2 * np.exp(-t * 17) + 0.9 * np.sin(2 * np.pi * 190 * t) * np.exp(-t * 24))
+    ch = np.arange(int(1.6 * SR)) / SR
+    crash = band(rng.standard_normal(len(ch)), 3500, 14000) * np.exp(-ch * 3)
+    crash /= np.abs(crash).max()
+    hat = band(rng.standard_normal(int(0.06 * SR)), 7000, 14000) * np.exp(-np.arange(int(0.06 * SR)) / SR * 70)
+    hat /= np.abs(hat).max()
+    lead_in = round(drop / step)
+    finish = round(total / step) - 6  # 마지막 한 방
+    fills = {round(c / step) - k for c in cuts for k in (4, 3, 2, 1)}
+    kicks = []
+    for i in range(finish + 1):
+        at, pos, bar = i * step, (i - lead_in) % 16, (i - lead_in) // 16
+        root = minor[roots[bar % 4]] + key - (12 if roots[bar % 4] > 3 else 0)
+        if i == finish:
+            tonal.add(guitar(midi(key), total - at + 0.3, False), at, 1.1)
+            tonal.add(brass(midi(key + 12), 0.9), at, 0.45)
+            for x, g in ((big, 1.0), (kick, 0.7), (crash, 0.4)):
+                drum.add(x, at, g)
+            break
+        note_up = midi(root + 24 + run[i % 8] + (12 if root < key else 0))
+        tonal.add(tone(note_up, 0.16, 16, 2.6), at, (0.5 if i % 4 else 0.75) * (1 if i >= lead_in else 0.6 + 0.6 * i / lead_in), 0.4 if i % 2 else -0.4)
+        if i < lead_in:  # 첫 장면: 점점 빨라지는 북으로 몰아간다
+            left = lead_in - i
+            if left > 8 and left % 8 == 0 or 4 < left <= 8 and left % 2 == 0 or left <= 4:
+                drum.add(big if left % 4 == 0 else small, at, 0.8 if left % 4 == 0 else 0.45 + 0.3 * i / lead_in)
+            continue
+        if chug[pos] == "x":
+            hold = pos == 0
+            for side, cents in ((-0.6, 0.9975), (0.6, 1.0025)):
+                tonal.add(guitar(midi(root) * cents, beat * (0.9 if hold else 0.24), not hold), at + (0.004 if side > 0 else 0), 0.85, side)
+            tonal.add(tone(midi(root - 12 if root > 34 else root), beat * 0.24, 6, 2.0), at, 0.3)
+        if pos in (0, 6, 12) and bar % 2 == 0:
+            for d in (0, 7, 12):
+                tonal.add(brass(midi(root + 24 + d), 0.5), at, 0.3, 0.25 if d == 7 else -0.15)
+        if pos % 4 == 0 or pos in (7, 10):
+            drum.add(kick, at, 0.62)
+            kicks.append(at)
+        if pos in (4, 12):
+            drum.add(snare, at, 0.62, 0.05)
+        if pos % 2 == 0:
+            drum.add(hat, at, 0.16 if pos % 4 else 0.1, 0.3)
+        if pos in (0, 3, 6, 10):
+            drum.add(big if pos == 0 else small, at, 0.42 if pos == 0 else 0.28, -0.2)
+        if i in fills:
+            drum.add(snare if i % 2 else small, at, 0.42, 0.2)
+    rise = np.arange(int(drop * SR)) / (drop * SR)
+    fx.add(band(rng.standard_normal(len(rise)), 900, 9000) * rise ** 2.5, 0, 0.16)
+    for i, c in enumerate(cuts):
+        fx.add(whoosh(rng, 0.5), c - 0.32, 0.38, 0.3 if i % 2 else -0.3)
+        fx.add(crash, c, 0.34, -0.2)
+        fx.add(impact(), c, 0.6 if c == drop else 0.3)
+    t = np.arange(tonal.buf.shape[1]) / SR
+    duck = np.ones(len(t))
+    for k in kicks:
+        a, b = int(k * SR), int((k + 0.13) * SR)
+        duck[a:b] = np.minimum(duck[a:b], 0.55 + 0.45 * np.linspace(0, 1, b - a))[:len(duck[a:b])]
+    wet = tonal.buf * 0.3 + drum.buf * 0.3 + fx.buf * 0.3
+    return tonal.buf * duck + drum.buf + fx.buf, wet
+
+
 def make(path, cuts, total, style, seed):
     """cuts: 장면이 바뀌는 시각(초), total: 전체 길이(초). path에 wav를 쓴다."""
-    s, rng = STYLES[style], np.random.default_rng(seed)
+    rng = np.random.default_rng(seed)
+    dry, wet = battle(cuts, total, rng) if style == "battle" else song(cuts, total, STYLES[style], rng)
+    tail = int(1.3 * SR)
+    room = np.stack([band(rng.standard_normal(tail), 250, 6000) * np.exp(-np.arange(tail) / SR * 4.5) for _ in range(2)])
+    room /= np.sqrt((room ** 2).sum(1, keepdims=True))
+    size = 2 ** int(np.ceil(np.log2(wet.shape[1] + tail)))
+    rev = np.fft.irfft(np.fft.rfft(wet, size) * np.fft.rfft(room, size), size)[:, :wet.shape[1]]
+    out = (dry + rev * 0.28)[:, :int(total * SR)]
+    out = np.stack([band(c, 32, 17000) for c in out])
+    out = np.tanh(out / np.percentile(np.abs(out), 99.9) * 0.8) / np.tanh(0.8)
+    fade = int(0.9 * SR)
+    out[:, -fade:] *= np.cos(np.linspace(0, np.pi / 2, fade)) ** 1.2
+    with wave.open(str(path), "wb") as w:
+        w.setnchannels(2), w.setsampwidth(2), w.setframerate(SR)
+        w.writeframes((np.clip(out.T * 0.64, -1, 1) * 32767).astype("<i2").tobytes())
+
+
+def song(cuts, total, s, rng):
     beat = 60 / s["bpm"]
     key = 48 + int(rng.integers(-3, 4))
     drop, last = cuts[0], cuts[-1]  # 첫 전환부터 드럼이 들어오고, 마지막 장면에서 드럼이 빠진다
@@ -147,17 +268,4 @@ def make(path, cuts, total, style, seed):
     fx.add(impact(), drop, 0.6)
     fx.add(bell(midi(note(s["chords"][round((last - drop) / beat) // 4 % 4] + 4, key + 24))), last + 0.1, 0.16)
     wet = lead_bus.buf * 0.9 + chords_bus.buf * 0.35 + fx.buf * 0.25
-    tail = int(1.3 * SR)
-    room = np.stack([band(rng.standard_normal(tail), 250, 6000) * np.exp(-np.arange(tail) / SR * 4.5) for _ in range(2)])
-    room /= np.sqrt((room ** 2).sum(1, keepdims=True))
-    size = 2 ** int(np.ceil(np.log2(wet.shape[1] + tail)))
-    rev = np.fft.irfft(np.fft.rfft(wet, size) * np.fft.rfft(room, size), size)[:, :wet.shape[1]]
-    out = chords_bus.buf * duck + lead_bus.buf * (0.4 + 0.6 * duck) + drum_bus.buf + fx.buf + rev * 0.28
-    out = out[:, :int(total * SR)]
-    out = np.stack([band(c, 32, 17000) for c in out])
-    out = np.tanh(out / np.percentile(np.abs(out), 99.9) * 0.8) / np.tanh(0.8)
-    fade = int(0.9 * SR)
-    out[:, -fade:] *= np.cos(np.linspace(0, np.pi / 2, fade)) ** 1.2
-    with wave.open(str(path), "wb") as w:
-        w.setnchannels(2), w.setsampwidth(2), w.setframerate(SR)
-        w.writeframes((np.clip(out.T * 0.64, -1, 1) * 32767).astype("<i2").tobytes())
+    return chords_bus.buf * duck + lead_bus.buf * (0.4 + 0.6 * duck) + drum_bus.buf + fx.buf, wet
