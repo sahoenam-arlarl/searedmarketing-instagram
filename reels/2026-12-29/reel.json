@@ -1,0 +1,56 @@
+{
+ "music": "bright",
+ "scenes": [
+  {
+   "photo": "posts/2026-12-28/photos/sauna.jpg",
+   "title": "땀 많이 흘리면<br><b>지방</b>도 빠질까?",
+   "dark": true,
+   "focus": [
+    0.5,
+    0.62
+   ],
+   "sec": 2.6
+  },
+  {
+   "photo": "posts/2026-12-28/photos/cover.jpg",
+   "title": "정답은 <b>X</b><br>땀은 몸을 식히는 물",
+   "text": "지방이 녹아 나온 게 아니에요",
+   "focus": [
+    0.4,
+    0.4
+   ],
+   "sec": 3
+  },
+  {
+   "photo": "posts/2026-12-28/photos/scale.jpg",
+   "title": "운동 직후 줄어든 무게<br>대부분 <b>수분</b>",
+   "text": "물을 마시면 다시 채워져요",
+   "dark": true,
+   "focus": [
+    0.55,
+    0.5
+   ],
+   "sec": 3
+  },
+  {
+   "photo": "posts/2026-12-28/photos/runner.jpg",
+   "title": "지방은 주로<br><b>숨</b>으로 빠져나가요",
+   "text": "10kg 중 8.4kg은 이산화탄소, 1.6kg은 물",
+   "focus": [
+    0.5,
+    0.42
+   ],
+   "sec": 3.4
+  },
+  {
+   "photo": "posts/2026-12-28/photos/winter.jpg",
+   "title": "땀 대신<br><b>운동한 시간</b>을 적으세요",
+   "text": "목표는 숨찬 운동 일주일 150분",
+   "focus": [
+    0.6,
+    0.3
+   ],
+   "sec": 3
+  }
+ ]
+}
