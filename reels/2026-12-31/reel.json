@@ -1,0 +1,57 @@
+{
+ "music": "groove",
+ "scenes": [
+  {
+   "photo": "posts/2026-12-30/photos/shoes.jpg",
+   "title": "무동력 트레드밀<br><b>첫 10분</b>은 이렇게",
+   "dark": true,
+   "focus": [
+    0.55,
+    0.5
+   ],
+   "sec": 2.6
+  },
+  {
+   "photo": "posts/2026-12-30/photos/on.jpg",
+   "title": "<b>0~1분</b><br>뒤나 옆에서 올라서기",
+   "text": "손잡이를 잡고 가장 낮고 평평한 곳에",
+   "focus": [
+    0.5,
+    0.45
+   ],
+   "sec": 3.2
+  },
+  {
+   "photo": "posts/2026-12-30/photos/rail.jpg",
+   "title": "<b>1~4분</b><br>손잡이 잡고 천천히 걷기",
+   "text": "속도는 신경 쓰지 마세요",
+   "dark": true,
+   "focus": [
+    0.5,
+    0.5
+   ],
+   "sec": 3
+  },
+  {
+   "photo": "posts/2026-12-30/photos/walk.jpg",
+   "title": "<b>4~7분</b><br>앞뒤로 속도 바꿔 보기",
+   "text": "앞을 디디면 빨라지고, 물러나면 느려져요",
+   "focus": [
+    0.95,
+    0.6
+   ],
+   "sec": 3.2
+  },
+  {
+   "photo": "posts/2026-12-30/photos/slow.jpg",
+   "title": "<b>7~10분</b><br>서서히 늦추고 내리기",
+   "text": "벨트가 완전히 멈춘 뒤에 내려오세요",
+   "dark": true,
+   "focus": [
+    0.5,
+    0
+   ],
+   "sec": 3.2
+  }
+ ]
+}
