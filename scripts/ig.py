@@ -11,15 +11,20 @@ FB, IG = "https://graph.facebook.com/v26.0", "https://graph.instagram.com/v26.0"
 TOKEN = os.environ.get("IG_ACCESS_TOKEN", "").strip()
 
 
+usage = None  # 마지막 응답의 앱 호출 한도 사용률(%)
+
+
 class ApiError(Exception):
     pass
 
 
 def call(base, path, **params):
+    global usage
     data = urllib.parse.urlencode(params).encode() if params else None
     req = urllib.request.Request(f"{base}/{path}", data=data, headers={"Authorization": f"Bearer {TOKEN}"})
     try:
         with urllib.request.urlopen(req, timeout=60) as res:
+            usage = res.headers.get("X-App-Usage") or usage
             return json.load(res)
     except urllib.error.HTTPError as e:
         body = e.read().decode(errors="replace").replace(TOKEN, "***")[:500]
