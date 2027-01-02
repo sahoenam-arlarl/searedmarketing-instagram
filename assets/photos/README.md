@@ -18,6 +18,16 @@
 | mountain-side.jpg | S마운틴 옆모습 | 1440x1790 | https://www.instagram.com/p/C9lzH3-SYax/ |
 | mountain-front.jpg | S마운틴 앞모습 | 1440x1790 | https://www.instagram.com/p/C9lzH3-SYax/ |
 
+## 집에 놓인 사진
+
+2027-01-02 계정 주인이 인스타그램 사용을 확인한 사진입니다. 고객 이름이나 지역은 적지 않습니다.
+
+| 파일 | 내용 | 크기 |
+|---|---|---|
+| home-beige-wall.jpg | 슬래드러너, 베이지색 벽 방, 카펫 위 | 1600x1200 |
+| home-white-wall.jpg | 슬래드러너, 흰 벽 방, 마룻바닥 | 720x960 |
+| home-wood-wall.jpg | 슬래드러너, 나무 벽과 시계가 있는 집 | 960x720 |
+
 ## 공식 사이트 대표 사진
 
 2026-12-26 계정 주인이 본사(@searedkorea) 사진을 써도 된다고 했습니다. 같은 본사의 공식 사이트 사진도 여기에 맞춰 받았습니다. 사진 안에 로고가 있으니 로고를 겹쳐 넣지 않습니다.
